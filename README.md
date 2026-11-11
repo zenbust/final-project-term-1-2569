@@ -1,2 +1,3 @@
 # CPE101-CPE111_Final_Project
-It's the project that make or break your grade T_T
+Please use "src" folder for all C source files.
+Please use "include" folder for all header files.
