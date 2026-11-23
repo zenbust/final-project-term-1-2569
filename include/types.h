@@ -8,7 +8,7 @@
 
 /* ---- Field sizes (each includes room for the '\0') ---- */
 #define DATE_LEN 11
-#define NUMBER_LEN 6
+#define NUMBER_LEN 7
 
 /* Which prize a winning number belongs to */
 typedef enum {
