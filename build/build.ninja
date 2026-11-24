@@ -44,6 +44,14 @@ cmake_ninja_workdir = D$:/.vscode/CPE101/final-project-term-1-2569/build/
 
 build cmake_object_order_depends_target_CPE101: phony || .
 
+build CMakeFiles/CPE101.dir/src/analysis.c.obj: C_COMPILER__CPE101_unscanned_ D$:/.vscode/CPE101/final-project-term-1-2569/src/analysis.c || cmake_object_order_depends_target_CPE101
+  DEP_FILE = CMakeFiles\CPE101.dir\src\analysis.c.obj.d
+  FLAGS = -std=gnu99
+  INCLUDES = -ID:/.vscode/CPE101/final-project-term-1-2569/include
+  OBJECT_DIR = CMakeFiles\CPE101.dir
+  OBJECT_FILE_DIR = CMakeFiles\CPE101.dir\src
+  TARGET_SUPPORT_DIR = CMakeFiles\CPE101.dir
+
 build CMakeFiles/CPE101.dir/src/http.c.obj: C_COMPILER__CPE101_unscanned_ D$:/.vscode/CPE101/final-project-term-1-2569/src/http.c || cmake_object_order_depends_target_CPE101
   DEP_FILE = CMakeFiles\CPE101.dir\src\http.c.obj.d
   FLAGS = -std=gnu99
@@ -60,8 +68,40 @@ build CMakeFiles/CPE101.dir/src/main.c.obj: C_COMPILER__CPE101_unscanned_ D$:/.v
   OBJECT_FILE_DIR = CMakeFiles\CPE101.dir\src
   TARGET_SUPPORT_DIR = CMakeFiles\CPE101.dir
 
+build CMakeFiles/CPE101.dir/src/router.c.obj: C_COMPILER__CPE101_unscanned_ D$:/.vscode/CPE101/final-project-term-1-2569/src/router.c || cmake_object_order_depends_target_CPE101
+  DEP_FILE = CMakeFiles\CPE101.dir\src\router.c.obj.d
+  FLAGS = -std=gnu99
+  INCLUDES = -ID:/.vscode/CPE101/final-project-term-1-2569/include
+  OBJECT_DIR = CMakeFiles\CPE101.dir
+  OBJECT_FILE_DIR = CMakeFiles\CPE101.dir\src
+  TARGET_SUPPORT_DIR = CMakeFiles\CPE101.dir
+
 build CMakeFiles/CPE101.dir/src/server.c.obj: C_COMPILER__CPE101_unscanned_ D$:/.vscode/CPE101/final-project-term-1-2569/src/server.c || cmake_object_order_depends_target_CPE101
   DEP_FILE = CMakeFiles\CPE101.dir\src\server.c.obj.d
+  FLAGS = -std=gnu99
+  INCLUDES = -ID:/.vscode/CPE101/final-project-term-1-2569/include
+  OBJECT_DIR = CMakeFiles\CPE101.dir
+  OBJECT_FILE_DIR = CMakeFiles\CPE101.dir\src
+  TARGET_SUPPORT_DIR = CMakeFiles\CPE101.dir
+
+build CMakeFiles/CPE101.dir/src/storage.c.obj: C_COMPILER__CPE101_unscanned_ D$:/.vscode/CPE101/final-project-term-1-2569/src/storage.c || cmake_object_order_depends_target_CPE101
+  DEP_FILE = CMakeFiles\CPE101.dir\src\storage.c.obj.d
+  FLAGS = -std=gnu99
+  INCLUDES = -ID:/.vscode/CPE101/final-project-term-1-2569/include
+  OBJECT_DIR = CMakeFiles\CPE101.dir
+  OBJECT_FILE_DIR = CMakeFiles\CPE101.dir\src
+  TARGET_SUPPORT_DIR = CMakeFiles\CPE101.dir
+
+build CMakeFiles/CPE101.dir/src/ticket_store.c.obj: C_COMPILER__CPE101_unscanned_ D$:/.vscode/CPE101/final-project-term-1-2569/src/ticket_store.c || cmake_object_order_depends_target_CPE101
+  DEP_FILE = CMakeFiles\CPE101.dir\src\ticket_store.c.obj.d
+  FLAGS = -std=gnu99
+  INCLUDES = -ID:/.vscode/CPE101/final-project-term-1-2569/include
+  OBJECT_DIR = CMakeFiles\CPE101.dir
+  OBJECT_FILE_DIR = CMakeFiles\CPE101.dir\src
+  TARGET_SUPPORT_DIR = CMakeFiles\CPE101.dir
+
+build CMakeFiles/CPE101.dir/src/types.c.obj: C_COMPILER__CPE101_unscanned_ D$:/.vscode/CPE101/final-project-term-1-2569/src/types.c || cmake_object_order_depends_target_CPE101
+  DEP_FILE = CMakeFiles\CPE101.dir\src\types.c.obj.d
   FLAGS = -std=gnu99
   INCLUDES = -ID:/.vscode/CPE101/final-project-term-1-2569/include
   OBJECT_DIR = CMakeFiles\CPE101.dir
@@ -76,7 +116,7 @@ build CMakeFiles/CPE101.dir/src/server.c.obj: C_COMPILER__CPE101_unscanned_ D$:/
 #############################################
 # Link the executable CPE101.exe
 
-build CPE101.exe: C_EXECUTABLE_LINKER__CPE101_ CMakeFiles/CPE101.dir/src/http.c.obj CMakeFiles/CPE101.dir/src/main.c.obj CMakeFiles/CPE101.dir/src/server.c.obj
+build CPE101.exe: C_EXECUTABLE_LINKER__CPE101_ CMakeFiles/CPE101.dir/src/analysis.c.obj CMakeFiles/CPE101.dir/src/http.c.obj CMakeFiles/CPE101.dir/src/main.c.obj CMakeFiles/CPE101.dir/src/router.c.obj CMakeFiles/CPE101.dir/src/server.c.obj CMakeFiles/CPE101.dir/src/storage.c.obj CMakeFiles/CPE101.dir/src/ticket_store.c.obj CMakeFiles/CPE101.dir/src/types.c.obj
   LINK_LIBRARIES = -lws2_32  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   OBJECT_DIR = CMakeFiles\CPE101.dir
   POST_BUILD = cd .

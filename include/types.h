@@ -31,7 +31,7 @@ typedef struct {
 
 /* One draw's date and all of its winning numbers */
 typedef struct {
-    char draw_dates[DATE_LEN];
+    char draw_date[DATE_LEN];
     winner_t winners[MAX_WINNERS];
     int count;
 } draw_t;
