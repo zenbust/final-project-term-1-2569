@@ -1,24 +1,23 @@
 /*
  * main.c
  *
- * Purpose:  Serves the lottery number analysis page on port 8080.
- *           Loads data/draws.csv, runs analysis, builds one HTML page.
+ * Purpose:  Lottery tracker web server (port 8080). Serves the home page,
+ *           ticket list/add form, draw results and number analysis, plus
+ *           /style.css from public/.
  *
  * Author:   Your Name
  * Created:  2026-11-24
  *
- * Depends on: storage.h, analysis.h, OS socket headers
+ * Depends on: analysis.h, storage.h, ticket_store.h, OS socket headers
  * Notes:    Temporary all-in-one server. Run from the project root.
- *           Every request gets the same page. Later this is split
- *           into server.c / http.c / router.c.
+ *           Pages are built in C; styling lives in public/style.css.
  */
 
+#include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
-#include <string.h>
-#include <ctype.h>
 #include <stdlib.h>
-#include "ticket_store.h"
+#include <string.h>
 
 #ifdef _WIN32
     #include <winsock2.h>
@@ -37,21 +36,25 @@
 
 #include "analysis.h"
 #include "storage.h"
+#include "ticket_store.h"
 
-#define PORT       8080
-#define MAX_DRAWS  60
-#define PAGE_SIZE  65536
-
-static draw_t  draws[MAX_DRAWS];
-static stats_t stats2, stats3;
-static char    page[PAGE_SIZE];
-static size_t  page_len;
-
+#define PORT        8080
+#define MAX_DRAWS   60
+#define PAGE_SIZE   65536
 #define MAX_TICKETS 500
 #define TICKET_FILE "data/tickets.csv"
+#define CSS_FILE    "public/style.css"
 
+static draw_t   draws[MAX_DRAWS];
+static stats_t  stats2, stats3;
 static ticket_t tickets[MAX_TICKETS];
 static int      n_tickets;
+static char     page[PAGE_SIZE];
+static size_t   page_len;
+
+/* ------------------------------------------------------------------ */
+/* Page building helpers                                               */
+/* ------------------------------------------------------------------ */
 
 /* Appends formatted text to the page, never past the buffer. */
 static void add(const char *fmt, ...)
@@ -71,25 +74,25 @@ static void add(const char *fmt, ...)
     }
 }
 
+/* Starts a new page: html head, stylesheet link, top bar and nav. */
 static void add_head(const char *title)
 {
     page_len = 0;
-    add("<!DOCTYPE html><html><head><meta charset='utf-8'><title>%s</title><style>"
-        "body{font-family:sans-serif;max-width:760px;margin:0 auto;padding:0 1em 2em;color:#222}"
-        "nav{background:#2e7d32;padding:10px;margin:0 -1em 1em}"
-        "nav a{color:#fff;margin-right:16px;text-decoration:none;font-weight:bold}"
-        "h2{margin-top:2em;border-bottom:2px solid #ddd}"
-        "table{border-collapse:collapse;margin:1em 0}"
-        "td,th{border:1px solid #ccc;padding:4px 10px;text-align:center}"
-        ".row{display:flex;align-items:center;margin:3px 0}"
-        ".lbl{width:50px;font-family:monospace}"
-        ".bar{background:#2e7d32;height:18px;display:inline-block}"
-        ".val{margin-left:8px}"
-        ".grid td{width:34px;height:28px;padding:0}"
-        ".verdict{background:#f1f8e9;padding:10px;border-left:4px solid #2e7d32}"
-        "</style></head><body>"
-        "<nav><a href='/'>Home</a><a href='/tickets'>My Tickets</a><a href='/draws'>Draw Results</a>"
-        "<a href='/analysis'>Number Analysis</a></nav>", title);
+    add("<!DOCTYPE html><html><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        "<title>%s</title><link rel='stylesheet' href='/style.css'></head><body>"
+        "<header class='topbar'><div class='topbar-inner'>"
+        "<a class='brand' href='/'><span class='brand-mark'>L</span>Lottery Tracker</a>"
+        "<nav class='nav'><a href='/'>Home</a><a href='/tickets'>My Tickets</a>"
+        "<a href='/draws'>Draw Results</a><a href='/analysis'>Number Analysis</a></nav>"
+        "</div></header><main class='container'>", title);
+}
+
+/* Closes the page opened by add_head. */
+static void add_foot(void)
+{
+    add("</main><footer class='footer'>Thai Lottery Tracker, course project. "
+        "Past results do not predict future draws.</footer></body></html>");
 }
 
 /* Top-10 bar chart for one stats_t. */
@@ -101,26 +104,29 @@ static void add_chart(const stats_t *s)
     add("<div class='chart'>");
     for (int i = 0; i < k; i++) {
         add("<div class='row'><span class='lbl'>%0*d</span>"
-            "<span class='bar' style='width:%d%%'></span>"
+            "<span class='track'><span class='bar' style='width:%d%%'></span></span>"
             "<span class='val'>%d</span></div>",
             s->digits, nums[i], cnts[i] * 100 / cnts[0], cnts[i]);
     }
     add("</div>");
 }
 
-/* "Random or not?" table plus a plain-words verdict. */
+/* "Is it random?" table plus a plain-words verdict. */
 static void add_chance(const stats_t *s)
 {
-    add("<p>%d winning numbers counted. Each of the %d possible numbers "
-        "has a 1 in %d chance every time.</p>", s->total, s->space, s->space);
-    add("<table><tr><th>Times a number appeared</th><th>Observed</th>"
-        "<th>Expected by chance</th></tr>");
+    add("<p class='muted'>%d winning numbers counted. Each of the %d possible "
+        "numbers has a 1 in %d chance every time.</p>",
+        s->total, s->space, s->space);
+
+    add("<div class='table-wrap'><table class='data'><thead><tr>"
+        "<th>Times a number appeared</th><th class='num'>Observed</th>"
+        "<th class='num'>Expected by chance</th></tr></thead><tbody>");
     for (int k = 0; k <= ANALYSIS_MAX_FREQ; k++) {
-        add("<tr><td>%d%s</td><td>%d</td><td>%.1f</td></tr>",
+        add("<tr><td>%d%s</td><td class='num'>%d</td><td class='num'>%.1f</td></tr>",
             k, k == ANALYSIS_MAX_FREQ ? " or more" : "",
             s->obs_freq[k], s->exp_freq[k]);
     }
-    add("</table>");
+    add("</tbody></table></div>");
 
     int unusual = 0;
     for (int v = 0; v < s->space; v++) {
@@ -129,14 +135,15 @@ static void add_chance(const stats_t *s)
             unusual++;
         }
     }
-    add("<p class='verdict'>%d of %d numbers appeared more often than chance "
-        "usually allows. %s</p>", unusual, s->space,
-        unusual * 10 <= s->space
-            ? "That is within what random draws produce: no number is favored."
-            : "That is more than expected, so the results differ from chance.");
+    int ok = (unusual * 10 <= s->space);
+    add("<div class='verdict %s'><strong>%s</strong>"
+        "%d of %d numbers appeared more often than chance usually allows.</div>",
+        ok ? "verdict-ok" : "verdict-warn",
+        ok ? "Consistent with chance" : "Differs from chance",
+        unusual, s->space);
 }
 
-/* 10x10 grid: row = tens digit, column = units digit, cell = times won. */
+/* 10x10 grid: row = first digit, column = second digit, cell = times won. */
 static void add_grid(const stats_t *s)
 {
     int max = 1;
@@ -151,69 +158,148 @@ static void add_grid(const stats_t *s)
         add("<tr><th>%d</th>", a);
         for (int b = 0; b < 10; b++) {
             int c = s->edges[a][b];
-            add("<td style='background:rgba(46,125,50,%.2f)'>%d</td>",
-                c ? 0.25 + 0.75 * c / max : 0.0, c);
+            if (c == 0) {
+                add("<td class='heat zero'>0</td>");
+            } else {
+                add("<td class='heat%s' style='background:rgba(46,125,50,%.2f)'>%d</td>",
+                    c * 2 > max ? " hot" : "", 0.2 + 0.8 * c / max, c);
+            }
         }
         add("</tr>");
     }
     add("</table>");
 }
 
+/* ------------------------------------------------------------------ */
+/* Pages                                                               */
+/* ------------------------------------------------------------------ */
+
 static void build_home(int n_draws)
 {
     add_head("Lottery Tracker");
-    add("<h1>Thai Lottery Tracker</h1>"
-        "<p>Track your lottery purchases and study past draw results.</p>"
-        "<p>Draws on record: <b>%d</b> (past 12 months)</p>"
-        "<ul><li><a href='/tickets'>My Tickets</a>: record the tickets you bought</li>"
-        "<li><a href='/draws'>Draw Results</a>: the winning numbers we collected</li>"
-        "<li><a href='/analysis'>Number Analysis</a>: do winning numbers differ from chance?</li></ul>"
-        "</body></html>", n_draws);
+    add("<div class='page-title'><h1>Thai Lottery Tracker</h1>"
+        "<p class='lead'>Record your tickets and study past draw results. "
+        "%d draws on record.</p></div>"
+        "<div class='card-grid'>"
+        "<a class='card link-card' href='/tickets'><span class='step'>1</span>"
+        "<h2>My Tickets</h2><p>Record the tickets you bought.</p>"
+        "<span class='go'>Open</span></a>"
+        "<a class='card link-card' href='/draws'><span class='step'>2</span>"
+        "<h2>Draw Results</h2><p>The winning numbers we collected.</p>"
+        "<span class='go'>Open</span></a>"
+        "<a class='card link-card' href='/analysis'><span class='step'>3</span>"
+        "<h2>Number Analysis</h2><p>Do winning numbers differ from chance?</p>"
+        "<span class='go'>Open</span></a></div>", n_draws);
+    add_foot();
 }
 
 static void build_draws(int n_draws)
 {
     add_head("Draw Results");
-    add("<h1>Draw Results</h1><table><tr><th>Date</th><th>Back 2</th>"
-        "<th>Front 3</th><th>Back 3</th></tr>");
+    add("<div class='page-title'><h1>Draw Results</h1>"
+        "<p class='lead'>Winning numbers from the past 12 months.</p></div>"
+        "<section class='card'><div class='table-wrap'><table class='data'>"
+        "<thead><tr><th>Date</th><th>Back 2</th><th>Front 3</th><th>Back 3</th>"
+        "</tr></thead><tbody>");
     for (int d = 0; d < n_draws; d++) {
         char b2[16] = "", f3[32] = "", b3[32] = "";
         for (int w = 0; w < draws[d].count; w++) {
             const winner_t *x = &draws[d].winners[w];
-            if (x->type == PRIZE_BACK2)       snprintf(b2, sizeof(b2), "%s", x->number);
-            else if (x->type == PRIZE_FRONT3) snprintf(f3 + strlen(f3), sizeof(f3) - strlen(f3), "%s ", x->number);
-            else if (x->type == PRIZE_BACK3)  snprintf(b3 + strlen(b3), sizeof(b3) - strlen(b3), "%s ", x->number);
+            if (x->type == PRIZE_BACK2) {
+                snprintf(b2, sizeof(b2), "%s", x->number);
+            } else if (x->type == PRIZE_FRONT3) {
+                snprintf(f3 + strlen(f3), sizeof(f3) - strlen(f3), "%s ", x->number);
+            } else if (x->type == PRIZE_BACK3) {
+                snprintf(b3 + strlen(b3), sizeof(b3) - strlen(b3), "%s ", x->number);
+            }
         }
-        add("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>",
+        add("<tr><td class='date'>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>",
             draws[d].draw_date, b2, f3, b3);
     }
-    add("</table></body></html>");
+    add("</tbody></table></div></section>");
+    add_foot();
 }
 
 static void build_analysis(int n_draws)
 {
     add_head("Number Analysis");
-    add("<h1>Number Analysis: Do Winning Numbers Follow a Pattern?</h1>"
-        "<p>Based on %d draws from the past 12 months.</p>", n_draws);
-    add("<h2>Most frequent 2-digit numbers (back 2)</h2>");
+    add("<div class='page-title'><h1>Number Analysis</h1>"
+        "<p class='lead'>Do winning numbers follow a pattern? Based on %d draws "
+        "from the past 12 months.</p></div>", n_draws);
+
+    add("<div class='card-grid two'>");
+    add("<section class='card'><h2>Most frequent 2-digit numbers (back 2)</h2>");
     add_chart(&stats2);
-    add("<h2>Most frequent 3-digit numbers (front 3 and back 3)</h2>");
+    add("</section>");
+    add("<section class='card'><h2>Most frequent 3-digit numbers (front 3 and back 3)</h2>");
     add_chart(&stats3);
-    add("<h2>Winning 2-digit endings map</h2>"
-        "<p>Rows: first digit. Columns: second digit. Darker cells won more often.</p>");
+    add("</section></div>");
+
+    add("<section class='card'><h2>Winning 2-digit endings map</h2>"
+        "<p class='muted'>Rows: first digit. Columns: second digit. "
+        "Darker cells won more often.</p>");
     add_grid(&stats2);
-    add("<h2>Is it random? 2-digit numbers</h2>");
+    add("</section>");
+
+    add("<div class='card-grid two'>");
+    add("<section class='card'><h2>Is it random? 2-digit numbers</h2>");
     add_chance(&stats2);
-    add("<h2>Is it random? 3-digit numbers</h2>");
+    add("</section>");
+    add("<section class='card'><h2>Is it random? 3-digit numbers</h2>");
     add_chance(&stats3);
-    add("<p><small>Past results do not predict future draws.</small></p></body></html>");
+    add("</section></div>");
+
+    add_foot();
+}
+
+static void build_tickets(void)
+{
+    add_head("My Tickets");
+    add("<div class='page-title'><h1>My Tickets</h1></div>"
+        "<section class='card'><h2>Add a ticket</h2>"
+        "<form method='POST' action='/tickets/add' class='form-grid'>"
+        "<label class='field'><span>Ticket number</span>"
+        "<input class='ticket-input' name='number' maxlength='6' "
+        "pattern='[0-9]{6}' required><small class='hint'>6 digits</small></label>"
+        "<label class='field'><span>Draw date</span>"
+        "<input type='date' name='draw_date' required></label>"
+        "<label class='field'><span>Price per ticket (baht)</span>"
+        "<input type='number' name='price' step='0.01' min='0.01' value='80' required></label>"
+        "<label class='field'><span>Quantity</span>"
+        "<input type='number' name='quantity' min='1' value='1' required></label>"
+        "<div class='form-actions'><button class='btn' type='submit'>Add ticket</button></div>"
+        "</form></section>"
+        "<section class='card'><h2>Recorded tickets</h2>");
+
+    if (n_tickets == 0) {
+        add("<p class='empty'>No tickets yet.</p>");
+    } else {
+        add("<div class='table-wrap'><table class='data'><thead><tr>"
+            "<th>ID</th><th>Number</th><th>Draw date</th>"
+            "<th class='num'>Price</th><th class='num'>Qty</th></tr></thead><tbody>");
+        for (int i = 0; i < n_tickets; i++) {
+            add("<tr><td>%d</td><td class='date'>%s</td><td class='date'>%s</td>"
+                "<td class='num'>%.2f</td><td class='num'>%d</td></tr>",
+                tickets[i].id, tickets[i].number, tickets[i].draw_date,
+                tickets[i].price, tickets[i].quantity);
+        }
+        add("</tbody></table></div>");
+    }
+    add("</section>");
+    add_foot();
 }
 
 static void build_404(void)
 {
     add_head("Not found");
-    add("<h1>404</h1><p>Page not found.</p></body></html>");
+    add("<div class='page-title'><h1>404</h1>"
+        "<p class='lead'>Page not found.</p></div>");
+    add_foot();
 }
+
+/* ------------------------------------------------------------------ */
+/* Request handling helpers                                            */
+/* ------------------------------------------------------------------ */
 
 static void send_all(sock_t c, const char *data, size_t len)
 {
@@ -225,6 +311,28 @@ static void send_all(sock_t c, const char *data, size_t len)
         }
         sent += (size_t)n;
     }
+}
+
+/* Sends public/style.css. Returns 0 on success, -1 if it cannot be read. */
+static int send_css(sock_t client)
+{
+    FILE *fp = fopen(CSS_FILE, "rb");
+    if (fp == NULL) {
+        return -1;
+    }
+    static char css[65536];
+    size_t len = fread(css, 1, sizeof(css), fp);
+    fclose(fp);
+
+    char head[256];
+    int hl = snprintf(head, sizeof(head),
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/css; charset=utf-8\r\n"
+        "Content-Length: %zu\r\n"
+        "Connection: close\r\n\r\n", len);
+    send_all(client, head, (size_t)hl);
+    send_all(client, css, len);
+    return 0;
 }
 
 /* Reads a full request, including the body of a POST. Returns bytes read. */
@@ -251,6 +359,7 @@ static int read_request(sock_t c, char *buf, size_t size)
             }
         }
     }
+    buf[got] = '\0';
     return (int)got;
 }
 
@@ -290,8 +399,11 @@ static int valid_date(const char *s)
 {
     if (strlen(s) != 10) return 0;
     for (int i = 0; i < 10; i++) {
-        if (i == 4 || i == 7) { if (s[i] != '-') return 0; }
-        else if (!isdigit((unsigned char)s[i])) return 0;
+        if (i == 4 || i == 7) {
+            if (s[i] != '-') return 0;
+        } else if (!isdigit((unsigned char)s[i])) {
+            return 0;
+        }
     }
     return 1;
 }
@@ -309,8 +421,9 @@ static const char *add_ticket_from_form(const char *body)
     }
 
     if (strlen(num) != 6) return "Ticket number must be exactly 6 digits.";
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < 6; i++) {
         if (!isdigit((unsigned char)num[i])) return "Ticket number must be exactly 6 digits.";
+    }
 
     if (!valid_date(date)) return "Draw date must look like 2026-12-01.";
 
@@ -325,8 +438,9 @@ static const char *add_ticket_from_form(const char *body)
 
     ticket_t t;
     t.id = 1;
-    for (int i = 0; i < n_tickets; i++)
+    for (int i = 0; i < n_tickets; i++) {
         if (tickets[i].id >= t.id) t.id = tickets[i].id + 1;
+    }
     strcpy(t.number, num);
     strcpy(t.draw_date, date);
     t.price     = price;
@@ -338,32 +452,9 @@ static const char *add_ticket_from_form(const char *body)
     return NULL;
 }
 
-static void build_tickets(void)
-{
-    add_head("My Tickets");
-    add("<h1>My Tickets</h1>"
-        "<form method='POST' action='/tickets/add'>"
-        "<p>Ticket number (6 digits): <input name='number' maxlength='6' pattern='[0-9]{6}' required></p>"
-        "<p>Draw date: <input type='date' name='draw_date' required></p>"
-        "<p>Price per ticket (baht): <input type='number' name='price' step='0.01' min='0.01' value='80' required></p>"
-        "<p>Quantity: <input type='number' name='quantity' min='1' value='1' required></p>"
-        "<p><button type='submit'>Add ticket</button></p></form>"
-        "<h2>Recorded tickets</h2>");
-
-    if (n_tickets == 0) {
-        add("<p>No tickets yet.</p>");
-    } else {
-        add("<table><tr><th>ID</th><th>Number</th><th>Draw date</th>"
-            "<th>Price</th><th>Qty</th></tr>");
-        for (int i = 0; i < n_tickets; i++) {
-            add("<tr><td>%d</td><td>%s</td><td>%s</td><td>%.2f</td><td>%d</td></tr>",
-                tickets[i].id, tickets[i].number, tickets[i].draw_date,
-                tickets[i].price, tickets[i].quantity);
-        }
-        add("</table>");
-    }
-    add("</body></html>");
-}
+/* ------------------------------------------------------------------ */
+/* Report data for the discrete math report (printed at startup)       */
+/* ------------------------------------------------------------------ */
 
 static void print_report(void)
 {
@@ -401,6 +492,10 @@ static void print_report(void)
         printf("  k=%d  observed=%d  expected=%.2f\n", k, stats3.obs_freq[k], stats3.exp_freq[k]);
     printf("=== END ===\n\n");
 }
+
+/* ------------------------------------------------------------------ */
+/* main                                                                */
+/* ------------------------------------------------------------------ */
 
 int main(void)
 {
@@ -444,7 +539,7 @@ int main(void)
     }
     printf("Open http://localhost:%d in your browser (Ctrl+C to stop)\n", PORT);
 
-        for (;;) {
+    for (;;) {
         sock_t client = accept(server, NULL, NULL);
         if (client == SOCK_INVALID) {
             continue;
@@ -463,6 +558,14 @@ int main(void)
         const char *body = strstr(req, "\r\n\r\n");
         body = (body != NULL) ? body + 4 : "";
 
+        /* stylesheet */
+        if (strcmp(path, "/style.css") == 0) {
+            if (send_css(client) == 0) {
+                CLOSE_SOCKET(client);
+                continue;
+            }
+        }
+
         const char *status = "200 OK";
 
         if (strcmp(method, "POST") == 0 && strcmp(path, "/tickets/add") == 0) {
@@ -477,8 +580,9 @@ int main(void)
             }
             status = "400 Bad Request";
             add_head("Error");
-            add("<h1>Could not add ticket</h1><p>%s</p>"
-                "<p><a href='/tickets'>Back</a></p></body></html>", err);
+            add("<div class='alert alert-error'><h2>Could not add ticket</h2>"
+                "<p>%s</p></div><p><a href='/tickets'>Back to My Tickets</a></p>", err);
+            add_foot();
         }
         else if (strcmp(path, "/") == 0)         build_home(n);
         else if (strcmp(path, "/tickets") == 0)  build_tickets();

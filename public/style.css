@@ -1,0 +1,334 @@
+/*
+ * style.css — Lottery Tracker theme: "printed ticket"
+ * Served by src/main.c at /style.css (read from disk on every request,
+ * so edits show after a browser refresh; no recompile needed).
+ *
+ * Look: cream ticket paper, deep green ink, vermilion serial-number red.
+ * The rosette in the home hero is /pattern.svg, drawn by src/guilloche.c.
+ */
+
+:root {
+    --green:      #1b5e20;
+    --green-2:    #2e7d32;
+    --green-soft: #e6efdf;
+    --red:        #b3261e;      /* serial-number ink */
+    --gold:       #e0a526;
+    --paper:      #f3eedf;
+    --card:       #fffdf6;
+    --text:       #1d2a1e;
+    --muted:      #646b5a;
+    --line:       #e0d8c2;
+    --danger:     #b3261e;
+    --radius:     8px;
+    --serif:      Georgia, "Noto Serif Thai", "Times New Roman", serif;
+    --mono:       ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+/* ---------- Base ---------- */
+html { color-scheme: only light; }   /* also opts out of Chrome's forced dark */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", Tahoma, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+a { color: var(--green-2); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; font-family: var(--serif); font-weight: 700; }
+h1 { font-size: 2.1rem; }
+h2 { font-size: 1.2rem; }
+p  { margin: 0 0 .8em; }
+
+.muted { color: var(--muted); font-size: .92rem; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--green);
+    border-bottom: 3px double var(--gold);
+}
+.topbar-inner {
+    max-width: 1080px; margin: 0 auto; padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap;
+}
+.brand {
+    display: flex; align-items: center; gap: 10px;
+    color: #fff; text-decoration: none; font-family: var(--serif); font-weight: 700; font-size: 1.15rem;
+}
+.brand-mark {
+    display: grid; place-items: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 2px solid var(--gold); color: var(--gold); font-weight: 800;
+}
+.nav { display: flex; gap: 2px; flex-wrap: wrap; }
+.nav a {
+    color: rgba(255, 255, 255, .82); text-decoration: none; font-weight: 600;
+    padding: 7px 13px; border-radius: 4px; font-size: .95rem;
+}
+.nav a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.nav a.active { color: #fff; box-shadow: inset 0 -2px 0 var(--gold); border-radius: 0; }
+
+/* ---------- Layout ---------- */
+.container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 40px; }
+
+.page-title { margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.lead { color: var(--muted); font-size: 1.05rem; margin: 0; }
+
+.section-title { margin: 32px 0 14px; font-size: 1.25rem; }
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 0 rgba(60, 50, 20, .05);
+    padding: 22px;
+    margin-bottom: 20px;
+    min-width: 0;            /* lets tables scroll inside grid cells */
+}
+.card > h2 { display: flex; align-items: center; gap: 8px; }
+
+.card-grid {
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    margin-bottom: 20px;
+}
+.card-grid > .card { margin-bottom: 0; }
+.card-grid.two { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+
+.center { text-align: center; }
+.big { font-family: var(--serif); font-size: 4rem; font-weight: 700; color: var(--red); margin: 0; }
+
+/* ---------- Hero (home): a ticket with a perforated stub edge ---------- */
+.hero {
+    position: relative; overflow: hidden;
+    display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 20px;
+    background-color: var(--green);
+    background-image: url(/pattern.svg?v=2);
+    background-repeat: no-repeat;
+    background-size: 520px 520px;
+    background-position: right -90px center;
+    color: #fff; border-radius: var(--radius); padding: 40px 40px 34px 56px;
+    margin-bottom: 24px;
+}
+.hero::before {          /* perforation down the left edge */
+    content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 8px;
+    background: radial-gradient(circle, var(--paper) 3px, transparent 3.5px) 0 0 / 8px 14px repeat-y;
+}
+.hero-text { position: relative; max-width: 560px; }
+.hero h1 { font-size: 2.5rem; }
+.hero p { opacity: .92; font-size: 1.05rem; }
+.eyebrow { font-family: var(--mono); font-size: .8rem !important; letter-spacing: .08em; opacity: .75 !important; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.serial {
+    position: relative; margin: 0;
+    font-family: var(--mono); font-weight: 700; font-size: 1.05rem; letter-spacing: .12em;
+    color: #ffd7d2; background: rgba(0, 0, 0, .18);
+    border: 1px solid rgba(255, 215, 210, .5); padding: 6px 10px;
+    transform: rotate(-2deg);
+}
+
+/* ---------- Stats: ticket stubs ---------- */
+.stat {
+    position: relative; display: flex; flex-direction: column; gap: 2px;
+    border-top: 2px dashed var(--line); padding-top: 20px;
+}
+.stat::before, .stat::after {   /* punched notches at the tear line */
+    content: ""; position: absolute; top: -9px; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--paper); border: 1px solid var(--line);
+}
+.stat::before { left: -9px; }
+.stat::after  { right: -9px; }
+.stat-label { color: var(--muted); font-size: .85rem; font-weight: 600; }
+.stat-value { font-family: var(--serif); font-size: 2.4rem; font-weight: 700; color: var(--green); line-height: 1.1; }
+.stat-date  { font-family: var(--mono); font-size: 1.35rem; padding: 8px 0 4px; }
+.stat-note  { color: var(--muted); font-size: .85rem; }
+
+/* ---------- Link cards ---------- */
+.link-card { display: block; text-decoration: none; color: inherit; transition: border-color .15s; }
+.link-card:hover { border-color: var(--green-2); }
+.link-card:hover .go { text-decoration: underline; }
+.link-card .step {
+    display: block; font-family: var(--serif); font-size: 2rem; font-weight: 700;
+    color: var(--red); line-height: 1; margin-bottom: 10px;
+}
+.link-card p { color: var(--muted); }
+.link-card .go { color: var(--green-2); font-weight: 700; }
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-block; border: 0; cursor: pointer;
+    background: var(--green-2); color: #fff; text-decoration: none;
+    font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 4px;
+}
+.btn:hover  { background: var(--green); }
+.btn:active { transform: translateY(1px); }
+.btn-gold { background: var(--gold); color: #2b2000; }
+.btn-gold:hover { background: #ecb53a; }
+.btn-ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
+.btn-ghost:hover { background: rgba(255, 255, 255, .1); }
+
+/* ---------- Lottery digits: printed in serial red ---------- */
+.digits { display: inline-flex; gap: 2px; }
+.digits span {
+    display: inline-grid; place-items: center;
+    min-width: 24px; height: 30px; padding: 0 2px;
+    background: #fff; border: 1px solid #e7c9c5; border-radius: 3px;
+    font-family: var(--mono); font-weight: 700; font-size: 1.05rem; color: var(--red);
+}
+.digit-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.data { width: 100%; border-collapse: collapse; font-size: .95rem; }
+table.data th {
+    text-align: left; font-size: .8rem; font-weight: 700;
+    color: var(--muted); padding: 10px 14px;
+    border-bottom: 2px solid var(--text); white-space: nowrap;
+}
+table.data td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.data tbody tr:hover { background: var(--green-soft); }
+table.data tbody tr:last-child td { border-bottom: 0; }
+.num  { text-align: right !important; font-variant-numeric: tabular-nums; }
+.date { white-space: nowrap; font-family: var(--mono); font-size: .9rem; }
+
+.badge {
+    display: inline-block; min-width: 26px; padding: 0 8px; border-radius: 3px;
+    border: 1px solid var(--line); color: var(--muted); font-family: var(--mono);
+    font-size: .85rem; text-align: center;
+}
+.empty {
+    text-align: center; color: var(--muted); padding: 28px 10px;
+    border: 1px dashed var(--line); border-radius: var(--radius); margin: 0;
+}
+
+/* ---------- Bar chart ---------- */
+.chart { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.row { display: grid; grid-template-columns: 52px 1fr 36px; align-items: center; gap: 10px; }
+.lbl { font-family: var(--mono); font-weight: 700; color: var(--red); text-align: right; }
+.track { border-bottom: 1px solid var(--line); height: 14px; }
+.bar { display: block; height: 100%; background: var(--green-2); }
+.val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- 10x10 heat grid ---------- */
+table.grid { border-collapse: separate; border-spacing: 3px; margin: 6px auto 0; }
+table.grid th { color: var(--muted); font-family: var(--mono); font-size: .85rem; font-weight: 700; width: 38px; }
+table.grid td.heat {
+    width: 42px; height: 38px; text-align: center; border-radius: 3px;
+    font-family: var(--mono); font-weight: 700; font-size: .9rem; color: var(--green);
+}
+table.grid td.hot  { color: #fff; }
+table.grid td.zero { color: #c9c2ad; font-weight: 400; background: #f7f3e8 !important; }
+
+/* ---------- Verdict + alerts ---------- */
+.verdict { margin-top: 16px; padding: 14px 16px; border-left: 4px solid; }
+.verdict strong { display: block; margin-bottom: 2px; font-family: var(--serif); }
+.verdict-ok   { background: var(--green-soft); border-color: var(--green-2); }
+.verdict-warn { background: #fbefd2; border-color: var(--gold); }
+
+.alert { padding: 16px 18px; margin-bottom: 18px; }
+.alert p { margin: 4px 0 0; }
+.alert-error { background: #f9e4e1; color: #6e1510; border-left: 4px solid var(--danger); }
+
+/* ---------- Forms ---------- */
+.form-grid {
+    display: grid; gap: 16px 20px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    align-items: start;
+}
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-weight: 600; font-size: .92rem; }
+.field input {
+    font: inherit; padding: 9px 11px; border-radius: 4px;
+    border: 1px solid #cfc6ad; background: #fff; color: var(--text);
+}
+.field input:focus { outline: 2px solid var(--green-2); outline-offset: 1px; border-color: var(--green-2); }
+.field input:user-invalid { border-color: var(--danger); }
+.ticket-input {
+    font-family: var(--mono) !important; color: var(--red);
+    font-size: 1.2rem !important; letter-spacing: .35em; font-weight: 700;
+}
+.hint { color: var(--muted); font-size: .8rem; }
+.form-actions { grid-column: 1 / -1; }
+
+/* ---------- My Tickets: form + table beside a money summary ---------- */
+.container:has(.tickets-layout) { max-width: 1400px; }   /* use the wide-screen space */
+.tickets-layout {
+    display: grid; gap: 20px; align-items: start;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas: "main summary";
+}
+.tickets-main { grid-area: main; min-width: 0; }
+.summary { grid-area: summary; position: sticky; top: 76px; }
+
+.ledger { border-top: 4px solid var(--green); }
+.ledger dl { margin: 0; }
+.ledger-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 10px 0; border-bottom: 1px dotted var(--line);
+}
+.ledger-row dt { color: var(--muted); font-weight: 600; }
+.ledger-row dd { margin: 0; font-family: var(--mono); font-size: 1.1rem; font-weight: 700; }
+
+.net {
+    margin: 16px 0 14px; padding: 14px 16px; border-radius: 4px;
+    display: grid; grid-template-columns: 1fr auto; row-gap: 2px;
+}
+.net-label { font-weight: 700; font-family: var(--serif); }
+.net-value { grid-column: 1 / -1; font-family: var(--mono); font-size: 1.9rem; font-weight: 700; line-height: 1.15; }
+.net-roi   { grid-row: 1; grid-column: 2; font-family: var(--mono); font-size: .9rem; font-weight: 700; }
+.net.loss { background: #f9e4e1; color: var(--red); border: 1px solid #ebc3bd; }
+.net.gain { background: var(--green-soft); color: var(--green); border: 1px solid #c9dcc0; }
+
+.ledger-notes { margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .88rem; }
+.ledger-notes li { padding: 3px 0; }
+.ledger-notes b { color: var(--text); }
+.ledger-tip {
+    margin: 12px 0 0; padding-top: 12px; border-top: 1px dashed var(--line);
+    font-size: .85rem; color: var(--muted);
+}
+
+.result { font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.result.won     { color: var(--green); }
+.result.none    { color: var(--muted); font-weight: 400; }
+.result.pending { color: #8a6a12; font-weight: 400; font-style: italic; }
+
+@media (max-width: 960px) {
+    .tickets-layout { grid-template-columns: 1fr; grid-template-areas: "summary" "main"; }
+    .summary { position: static; }
+}
+
+/* ---------- Footer ---------- */
+.footer {
+    text-align: center; color: var(--muted); font-size: .85rem;
+    padding: 24px 20px 36px; border-top: 1px solid var(--line);
+    max-width: 1080px; margin: 0 auto;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+    h1 { font-size: 1.7rem; }
+    .topbar { position: static; }        /* two-row header: don't pin it on phones */
+    .topbar-inner { padding: 10px 14px; }
+    .nav { width: 100%; flex-wrap: wrap; gap: 4px; }
+    .nav a { padding: 6px 11px; font-size: .88rem; white-space: nowrap; }
+    .container { padding: 18px 14px 32px; }
+    .hero {
+        grid-template-columns: 1fr; padding: 28px 22px 26px 44px;
+        background-size: 360px 360px; background-position: right -150px top -60px;
+    }
+    .hero::before { left: 16px; }
+    .hero h1 { font-size: 2rem; }
+    .serial { justify-self: start; }
+    .card { padding: 16px; }
+    .card-grid.two { grid-template-columns: 1fr; }
+    table.data th { white-space: normal; padding: 8px 10px; }
+    table.data td { padding: 10px; }
+    table.grid { border-spacing: 3px; }
+    table.grid td.heat { width: 26px; height: 28px; font-size: .8rem; }
+    table.grid th { width: 24px; }
+}
