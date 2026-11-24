@@ -10,3 +10,7 @@ target_include_directories(CPE101 PRIVATE include)
 if (WIN32)
     target_link_libraries(CPE101 ws2_32)
 endif()
+
+if(NOT WIN32)
+    target_link_libraries(CPE101 m)
+endif()
