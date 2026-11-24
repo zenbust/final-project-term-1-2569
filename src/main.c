@@ -365,6 +365,43 @@ static void build_tickets(void)
     add("</body></html>");
 }
 
+static void print_report(void)
+{
+    printf("\n=== REPORT DATA (2-digit) ===\n");
+    printf("n = %d numbers, p = 1/100\n\n", stats2.total);
+
+    printf("Adjacency matrix (row = tens digit, column = units digit)\n    ");
+    for (int b = 0; b < 10; b++) printf("%3d", b);
+    printf("\n");
+    for (int a = 0; a < 10; a++) {
+        printf("%2d |", a);
+        for (int b = 0; b < 10; b++) printf("%3d", stats2.edges[a][b]);
+        printf("\n");
+    }
+
+    printf("\ndigit  out  in   expected  P(out>=)  P(in>=)\n");
+    int so = 0, si = 0;
+    for (int i = 0; i < 10; i++) {
+        printf("  %d    %2d   %2d    %.1f      %.3f     %.3f\n",
+               i, stats2.out_deg[i], stats2.in_deg[i], stats2.exp_deg,
+               stats2.out_tail[i], stats2.in_tail[i]);
+        so += stats2.out_deg[i];
+        si += stats2.in_deg[i];
+    }
+    printf("sum out=%d  sum in=%d  n=%d\n", so, si, stats2.total);
+    printf("strongly connected: %d, weakly connected: %d\n",
+           stats2.strongly_connected, stats2.weakly_connected);
+
+    printf("\nBinomial comparison, 2-digit (n=%d, p=1/100)\n", stats2.total);
+    for (int k = 0; k <= ANALYSIS_MAX_FREQ; k++)
+        printf("  k=%d  observed=%d  expected=%.2f\n", k, stats2.obs_freq[k], stats2.exp_freq[k]);
+
+    printf("\nBinomial comparison, 3-digit (n=%d, p=1/1000)\n", stats3.total);
+    for (int k = 0; k <= ANALYSIS_MAX_FREQ; k++)
+        printf("  k=%d  observed=%d  expected=%.2f\n", k, stats3.obs_freq[k], stats3.exp_freq[k]);
+    printf("=== END ===\n\n");
+}
+
 int main(void)
 {
     int n = storage_load_draws("data/draws.csv", draws, MAX_DRAWS);
@@ -375,6 +412,7 @@ int main(void)
     analysis_compute(draws, n, 2, &stats2);
     analysis_compute(draws, n, 3, &stats3);
     n_tickets = ticket_load(TICKET_FILE, tickets, MAX_TICKETS);
+    print_report();
 
 #ifdef _WIN32
     WSADATA wsa;
