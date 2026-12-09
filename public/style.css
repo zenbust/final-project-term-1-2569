@@ -332,3 +332,60 @@ table.grid td.zero { color: #c9c2ad; font-weight: 400; background: #f7f3e8 !impo
     table.grid td.heat { width: 26px; height: 28px; font-size: .8rem; }
     table.grid th { width: 24px; }
 }
+
+/* ---------- Added 2026-12-08: Money, Check a number, vs. Investing ---------- */
+code { font-family: var(--mono); font-size: .88em; background: var(--green-soft); padding: 1px 5px; border-radius: 3px; }
+.field select {
+    font: inherit; padding: 9px 11px; border-radius: 4px;
+    border: 1px solid #cfc6ad; background: #fff; color: var(--text);
+}
+.field select:focus { outline: 2px solid var(--green-2); outline-offset: 1px; }
+
+.pos { color: var(--green); }
+.neg { color: var(--red); }
+
+/* My Tickets: prize names under "Won", links under the summary */
+.prize-names { display: block; color: var(--muted); font-size: .78rem; }
+.ledger-links { margin: 12px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: .9rem; font-weight: 600; }
+.ledger-links a { text-decoration: none; }
+.ledger-links a:hover { text-decoration: underline; }
+
+/* Draw Results: check a number */
+.check-result { margin-top: 18px; padding: 14px 16px; border-left: 4px solid; }
+.check-result p { margin: 8px 0 0; }
+.check-result ul { margin: 6px 0 0; padding-left: 20px; }
+.check-result.won  { background: var(--green-soft); border-color: var(--green-2); }
+.check-result.none { background: #f4f0e4; border-color: var(--line); color: var(--muted); }
+
+/* Money page */
+.stat-value.money { font-family: var(--mono); font-size: 1.7rem; padding: 6px 0 2px; }
+.stat-value.loss  { color: var(--red); }
+.stat-value.gain  { color: var(--green); }
+.key { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-left: 6px; }
+.key.spent, .duo-bar.spent { background: var(--red); }
+.key.won,   .duo-bar.won   { background: var(--green-2); }
+.duo-bar.index { background: var(--gold); }
+th.duo-col, td.duo-col { width: 26%; min-width: 120px; }
+.duo { display: flex; flex-direction: column; gap: 3px; }
+.duo-bar { display: block; height: 8px; min-width: 2px; border-radius: 1px; }
+
+/* vs. Investing page */
+.index-tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+.index-tabs a {
+    text-decoration: none; font-weight: 600; color: var(--muted);
+    padding: 6px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--card);
+}
+.index-tabs a.active { color: #fff; background: var(--green); border-color: var(--green); }
+.ledger-index { border-top-color: var(--gold); }
+.compare { display: flex; flex-direction: column; gap: 12px; }
+.compare-row { display: grid; grid-template-columns: 150px 1fr 140px; align-items: center; gap: 12px; }
+.compare-lbl { color: var(--muted); font-weight: 600; font-size: .9rem; }
+.compare-track { border-bottom: 1px solid var(--line); height: 18px; }
+.compare-track .duo-bar { height: 100%; }
+.compare-val { text-align: right; font-family: var(--mono); font-weight: 700; }
+
+@media (max-width: 640px) {
+    .compare-row { grid-template-columns: 1fr; gap: 4px; }
+    .compare-val { text-align: left; }
+    th.duo-col, td.duo-col { display: none; }
+}
