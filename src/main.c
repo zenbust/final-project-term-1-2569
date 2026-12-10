@@ -11,7 +11,6 @@
  *                   /analysis  Number Analysis
  *                   /invest    vs. Investing   (objective D, 3.5)
  *
- * Author:   Your Name
  * Created:  2026-11-24
  *
  * Depends on: storage.h, analysis.h, prize_check.h, money.h,
@@ -50,7 +49,7 @@
 #include "money.h"
 #include "benchmark.h"
 
-#define PATTERN_TICKET 112569L    /* CPE111, year 2569: seed for the rosette */
+#define PATTERN_TICKET 112569L
 #define PATTERN_SIZE   (192 * 1024)
 
 static char pattern_svg[PATTERN_SIZE];
@@ -127,7 +126,7 @@ static void add_head(const char *title, const char *active)
 /* Page end: closes <main>, footer, document. */
 static void add_foot(void)
 {
-    add("</main><footer class='footer'>CPE111 Term Project · "
+    add("</main><footer class='footer'>CPE101 Final Project · "
         "Government Lottery Tracking Program<br>"
         "Past results do not predict future draws. Play responsibly.</footer>"
         "</body></html>");
@@ -264,7 +263,7 @@ static void build_home(int n_draws)
 
     add_head("Home", "home");
     add("<section class='hero'>"
-        "<div class='hero-text'><p class='eyebrow'>CPE111 · Semester 1/2569</p>"
+        "<div class='hero-text'><p class='eyebrow'>CPE101 · Semester 1/2569</p>"
         "<h1>Thai Lottery Tracker</h1>"
         "<p>Record the tickets you buy and see what past draws really look like. "
         "Small purchases add up. Clear numbers help you decide.</p>"
